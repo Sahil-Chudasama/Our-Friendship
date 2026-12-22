@@ -10,8 +10,6 @@
     <title>Our-Friendship</title>
 
     <!-- Social Media Link Share Preview -->
-    <meta property="title" content="Our-Friendship">
-    <meta property="description" content="A special surprise for you...">
     <meta property="og:title" content="Our-Friendship">
     <meta property="og:description" content="A special surprise for you...">
     <meta property="og:type" content="website">
@@ -24,16 +22,11 @@
     <style>
         :root {
             --primary: #ff2a5f;
-            --primary-dark: #d90429;
             --secondary: #ff758f;
-            --accent-gold: #ffd166;
             --bg-stage2-start: #fff0f5;
             --bg-stage2-end: #ffe4e1;
             --sky-top: #cbeaff;
             --sky-bottom: #eef8ff;
-            --grass-light: #8fd19e;
-            --grass-dark: #6ab982;
-            --text-dark: #2d1b14;
             --scene-scale: 1;
             --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
             --smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -350,9 +343,6 @@
             transform: scale(0.98);
             transform-origin: bottom center;
         }
-
-        .sitting-dog-box.excited .husky-mount .husky,
-        .sitting-dog-box.happy .husky-mount .husky { transform: scale(0.98); }
 
         .husky-mount .husky::before {
             content: "";
@@ -892,7 +882,7 @@
                     <img id="qrImage" src="raw/qr_code.png" alt="Friendship QR Code" draggable="false" onerror="handleQrImageError()">
                     <div id="qrFallback" class="qr-fallback">QR image not found at<br><code>raw/qr_code.png</code></div>
                 </div>
-                <div class="qr-label">Scan with Google Lens or Camera</div>
+                <div class="qr-label">Use Google Lens for Scan</div>
                 <button id="downloadPngBtn" class="download-png-btn" type="button" onclick="downloadQrPng(event)">Download QR Code</button>
             </div>
 
@@ -932,6 +922,7 @@
 
         let isMailboxOpened = false, isSealBroken = false, isFlapOpened = false, isQrPulled = false, dogHappyTimer = null;
         let sparrowCycleTimer = null, sparrowStageTimers = [], sparrowLoopRunning = false;
+        let sealBreakTimer = null, envelopeOpenTimer = null;
 
         function updateThemeColor(hex) { const meta = document.getElementById("themeColorMeta"); if (meta) meta.setAttribute("content", hex); }
         function clearSparrowTimers() { if (sparrowCycleTimer) { clearTimeout(sparrowCycleTimer); sparrowCycleTimer = null; } sparrowStageTimers.forEach((id) => clearTimeout(id)); sparrowStageTimers = []; }
@@ -964,15 +955,20 @@
         function pushStageState(stageName) { try { history.pushState({ stage: stageName }, "", ""); } catch (_) {} }
 
         function handleBackButton() {
-            if (isQrPulled) resetToEnvelopePeek();
-            else if (document.getElementById("envelopeStage").classList.contains("active")) resetToMailboxStage();
+            if (isQrPulled) {
+                resetToEnvelopePeek();
+            } else if (document.getElementById("envelopeStage").classList.contains("active")) {
+                resetToMailboxStage();
+            }
         }
 
         window.addEventListener("popstate", (event) => {
             const stage = event.state && event.state.stage;
-            if (isQrPulled) resetToEnvelopePeek();
-            else if (document.getElementById("envelopeStage").classList.contains("active")) resetToMailboxStage();
-            else if (!stage || stage === "initial") {
+            if (isQrPulled) {
+                resetToEnvelopePeek();
+            } else if (document.getElementById("envelopeStage").classList.contains("active")) {
+                resetToMailboxStage();
+            } else if (!stage || stage === "initial") {
                 const wrapper = document.getElementById("mailboxWrapper"), dog = document.getElementById("sittingDog"), dogBubble = document.getElementById("dogBubble");
                 isMailboxOpened = false;
                 if (dogHappyTimer) clearTimeout(dogHappyTimer);
@@ -1020,12 +1016,16 @@
 
         function resetToMailboxStage() {
             const mailboxStage = document.getElementById("mailboxStage"), envelopeStage = document.getElementById("envelopeStage"), bigEnvelope = document.getElementById("bigEnvelope"), qrCard = document.getElementById("qrCard"), seal = document.getElementById("friendshipSeal"), instruction = document.getElementById("envInstruction"), dog = document.getElementById("sittingDog"), dogBubble = document.getElementById("dogBubble");
+            if (sealBreakTimer) { clearTimeout(sealBreakTimer); sealBreakTimer = null; }
+            if (envelopeOpenTimer) { clearTimeout(envelopeOpenTimer); envelopeOpenTimer = null; }
             isSealBroken = false; isFlapOpened = false; isQrPulled = false;
             if (dogHappyTimer) clearTimeout(dogHappyTimer);
             document.body.classList.remove("stage2-active");
             updateThemeColor("#cbeaff");
             bigEnvelope.classList.remove("hidden-env", "flap-opened");
-            qrCard.classList.remove("peek-20", "full-center"); qrCard.style.transform = "";
+            qrCard.classList.remove("peek-20", "full-center");
+            qrCard.style.transition = "";
+            qrCard.style.transform = "";
             seal.classList.remove("cracking"); seal.style.display = "flex";
             instruction.style.display = "block"; instruction.innerText = "Tap seal to break it";
             if (dog) dog.classList.remove("excited", "happy");
@@ -1040,7 +1040,9 @@
             const bigEnvelope = document.getElementById("bigEnvelope"), qrCard = document.getElementById("qrCard"), instruction = document.getElementById("envInstruction");
             isQrPulled = false;
             bigEnvelope.classList.remove("hidden-env"); bigEnvelope.classList.add("flap-opened");
-            qrCard.classList.remove("full-center"); qrCard.classList.add("peek-20"); qrCard.style.transform = "translateX(-50%) translateY(-54px)";
+            qrCard.classList.remove("full-center"); qrCard.classList.add("peek-20");
+            qrCard.style.transition = "";
+            qrCard.style.transform = "translateX(-50%) translateY(-54px)";
             instruction.style.display = "block"; instruction.innerText = "Pull up to take out QR";
         }
 
@@ -1053,7 +1055,10 @@
             const instruction = document.getElementById("envInstruction");
 
             seal.classList.add("cracking");
-            setTimeout(() => {
+            if (sealBreakTimer) clearTimeout(sealBreakTimer);
+            sealBreakTimer = setTimeout(() => {
+                sealBreakTimer = null;
+                if (!isSealBroken) return;
                 seal.style.display = "none";
                 instruction.innerText = "Tap envelope to open";
             }, 780);
@@ -1064,7 +1069,14 @@
             isFlapOpened = true;
             const bigEnvelope = document.getElementById("bigEnvelope"), qrCard = document.getElementById("qrCard"), instruction = document.getElementById("envInstruction");
             bigEnvelope.classList.add("flap-opened");
-            setTimeout(() => { qrCard.classList.add("peek-20"); instruction.innerText = "Pull up to take out QR"; enableQrPullGesture(); }, 420);
+            if (envelopeOpenTimer) clearTimeout(envelopeOpenTimer);
+            envelopeOpenTimer = setTimeout(() => {
+                envelopeOpenTimer = null;
+                if (!isFlapOpened) return;
+                qrCard.classList.add("peek-20");
+                instruction.innerText = "Pull up to take out QR";
+                enableQrPullGesture();
+            }, 420);
         }
 
         function revealFullQrCard() {
