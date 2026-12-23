@@ -444,14 +444,14 @@
         @keyframes husky-tail { 0%, 6.66%, 13.33%, 20%, 48.33%, 100% { transform: rotate(0); } 10%, 26.66%, 46.66% { transform: rotate(30deg); } 50%, 55%, 60%, 65%, 70% { transform: rotate(28deg); } }
 
         /* --- MAILBOX --- */
-        .mailbox-wrapper { position: relative; width: 220px; height: 345px; display: flex; justify-content: center; align-items: center; transform: scale(0.85); transform-origin: bottom center; perspective: 750px; }
+        .mailbox-wrapper { position: relative; width: 220px; height: 345px; display: flex; justify-content: center; align-items: center; transform: scale(0.85); transform-origin: bottom center; perspective: 750px; overflow: visible; }
 
         .mailbox-tap-ring { position: absolute; top: 76px; left: 26px; width: 70px; height: 70px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.85); z-index: 8; pointer-events: none; animation: tapBeacon 2s ease-out infinite; }
         .mailbox-wrapper.opened .mailbox-tap-ring { display: none; }
 
         @keyframes tapBeacon { 0% { transform: scale(0.7); opacity: 0.9; } 70% { transform: scale(1.35); opacity: 0; } 100% { transform: scale(1.35); opacity: 0; } }
 
-        .mailbox-post { position: absolute; bottom: -20px; left: 128px; width: 26px; height: 225px; background: linear-gradient(90deg, #8d5524 0%, #a96a38 50%, #6f4019 100%); border-radius: 0 0 12px 12px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15); z-index: 1; }
+        .mailbox-post { position: absolute; bottom: 0; left: 128px; width: 26px; height: 245px; background: linear-gradient(90deg, #8d5524 0%, #a96a38 50%, #6f4019 100%); border-radius: 0 0 12px 12px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15); z-index: 2; }
         .mailbox-flag { position: absolute; top: 15px; right: 22px; width: 8px; height: 58px; background: #334155; border-radius: 4px; transform-origin: bottom center; transition: transform 0.6s var(--spring-bounce); z-index: 2; }
         .mailbox-flag::after { content: ''; position: absolute; top: 0; left: 6px; width: 34px; height: 22px; background: var(--primary); border-radius: 0 6px 6px 0; box-shadow: 0 3px 8px rgba(255, 42, 95, 0.4); }
         .mailbox-wrapper.opened .mailbox-flag { transform: rotate(75deg); }
@@ -481,7 +481,7 @@
         }
 
         /* --- GRASS GROUND --- */
-        .grass-ground { position: relative; width: calc(100vw / var(--scene-scale)); height: 54px; margin-top: -14px; z-index: 6; pointer-events: none; }
+        .grass-ground { position: relative; width: calc(100vw / var(--scene-scale)); height: 54px; margin-top: -18px; z-index: 6; pointer-events: none; }
         .grass-svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
         /* --- STAGE 2: CENTER ENVELOPE & QR PULL-UP --- */
